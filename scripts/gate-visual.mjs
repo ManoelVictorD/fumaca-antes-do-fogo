@@ -168,6 +168,7 @@ try {
       await new Promise((r) => setTimeout(r, 60));
       const largura = window.innerWidth;
       const estouros = [...document.querySelectorAll("body *")]
+        .filter((el) => !el.classList.contains("pular") && !el.classList.contains("skip-link"))
         .filter((el) => {
           const caixa = el.getBoundingClientRect();
           return caixa.width > 0 && (caixa.right > largura + 1 || caixa.left < -1);
