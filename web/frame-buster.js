@@ -1,0 +1,2 @@
+"use strict";
+if (window.top !== window.self) { window.top.location = window.self.location.href; }

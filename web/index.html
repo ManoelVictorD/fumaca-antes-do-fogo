@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fumaça antes do Fogo: vigilância da borda de mata</title>
+<meta name="description" content="Nó ESP32 com sensor de fumaça, umidade, temperatura e vento que avisa sítio, escola e condomínio de borda de mata antes de a fumaça virar fogo. Simulador completo sem hardware.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#3f2d1d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="frame-buster.js"></script>
+<script src="observabilidade-ui.js"></script>
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Fumaça antes do Fogo">
+<meta property="og:description" content="Fumaça, umidade de 12% a 20%, temperatura e vento cruzados no ponto vigiado, com alerta antes do fogo.">
+<meta property="og:url" content="https://manoelvictord.github.io/fumaca-antes-do-fogo/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Fumaça antes do Fogo","url":"https://manoelvictord.github.io/fumaca-antes-do-fogo/","description":"Vigilância de fumaça e ar seco na borda de mata com simulador sem hardware.","inLanguage":"pt-BR","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
+</head>
+<body>
+<a class="pular skip-link" href="#simulador">Pular para o simulador</a>
+<header class="faixa">
+  <p class="faixa-marca">Vigilância da borda de mata</p>
+  <p class="faixa-nota">O alerta cobre a região inteira. A fumaça que importa sobe aqui.</p>
+  <nav aria-label="Seções da página">
+    <a href="#simulador">Simulador</a><a href="#resposta">Resposta</a>
+    <a href="#calibracao">Calibração</a><a href="#hardware">Aparelho</a>
+  </nav>
+</header>
+<div class="topo">
+  <div>
+    <h1>fumaça<br>antes<br>do fogo</h1>
+    <p class="subtitulo">Um nó com sensor de fumaça, umidade, temperatura e vento vigia a borda de mata do sítio, da escola e do condomínio. Com umidade de 12% a 20% em alerta laranja, qualquer fumaça subindo merece aviso antes de virar chama.</p>
+    <div class="sinal" id="carimbo" data-estado="carregando" role="status" aria-live="polite" aria-busy="true">
+      <span class="sinal-rotulo">Na borda agora</span>
+      <span class="sinal-texto" id="sinal-texto">Carregando a vigilância...</span>
+    </div>
+  </div>
+  <div class="mata" id="mata" data-intensidade="1" aria-hidden="true">
+    <svg viewBox="0 0 360 250" role="img">
+      <rect width="360" height="250" class="ceu-seco"/>
+      <circle cx="302" cy="46" r="30" class="sol"/>
+      <g class="fumaca-nuvens"><circle cx="120" cy="74" r="26"/><circle cx="158" cy="58" r="34"/><circle cx="202" cy="76" r="24"/></g>
+      <path d="M0 250 L0 190 L52 132 L92 190 L138 118 L188 190 L232 138 L282 190 L322 146 L360 190 L360 250 Z" class="arvores"/>
+      <path d="M0 250 L360 250 L360 224 Q240 206 120 222 Q40 232 0 224 Z" class="chao-seco"/>
+      <rect x="166" y="176" width="28" height="38" rx="4" class="no-caixa"/>
+      <circle cx="180" cy="190" r="6" class="no-luz"/>
+    </svg>
+    <p class="numero-fumaca"><span id="numero-fumaca">42</span><span class="unidade">de 100 de fumaça</span></p>
+    <p class="mata-nota">Índice informado no simulador. A nuvem cresce conforme a fumaça que você marca.</p>
+  </div>
+</div>
+<main>
+  <section class="secao" id="simulador" aria-labelledby="titulo-simulador">
+    <h2 id="titulo-simulador">Simulador sem hardware</h2>
+    <p class="nota">Tudo roda no seu navegador, com valores que você informa. Não é medição em tempo real e nenhum limiar aqui é garantia de detecção: são valores de projeto, ajustáveis na calibração de cada nó.</p>
+    <div class="cenarios" role="group" aria-label="Cenários prontos">
+      <button type="button" data-cenario="normal">Tarde comum</button>
+      <button type="button" data-cenario="seco">Ar seco de alerta</button>
+      <button type="button" data-cenario="suspeita">Fumaça suspeita</button>
+      <button type="button" data-cenario="confirmada">Fumaça confirmada</button>
+      <button type="button" data-cenario="risco-alto">Risco alto</button>
+      <button type="button" data-cenario="sem-leitura">Nó sem leitura</button>
+    </div>
+    <form id="form-no" novalidate>
+      <div class="grade">
+        <div>
+          <label for="nome">Nome do nó</label>
+          <input id="nome" type="text" maxlength="80" value="Nó da cerca do sítio" autocomplete="off">
+          <label for="tipo">Tipo de local</label>
+          <select id="tipo">
+            <option value="sitio" selected>Sítio e chácara de borda de mata</option>
+            <option value="escola">Escola e creche</option>
+            <option value="condominio">Condomínio e loteamento</option>
+            <option value="galpao">Galpão, depósito e área de máquinas</option>
+            <option value="outro">Outro local de borda de mata</option>
+          </select>
+          <label for="limiar-alto">Limiar alto próprio, de 40 a 100 (opcional)</label>
+          <input id="limiar-alto" type="number" min="40" max="100" step="1" placeholder="Vazio usa o padrão do local" autocomplete="off">
+          <label class="caixa"><input id="leitura" type="checkbox" checked> Nó respondendo</label>
+          <label for="idade">Idade da leitura, em segundos</label>
+          <input id="idade" type="number" min="0" max="86400" step="10" value="20">
+        </div>
+        <div>
+          <label for="fumaca">Índice de fumaça: <output id="fumaca-saida" for="fumaca">42 de 100</output></label>
+          <input id="fumaca" type="range" min="0" max="100" step="1" value="42">
+          <div class="escala" aria-hidden="true"><span>0</span><span id="marca-suspeito">suspeito</span><span id="marca-confirmado">confirmado</span><span id="marca-alto">alto</span><span>100</span></div>
+          <label for="umidade">Umidade relativa do ar: <output id="umidade-saida" for="umidade">18%</output></label>
+          <input id="umidade" type="range" min="0" max="100" step="1" value="18">
+          <label for="temperatura">Temperatura: <output id="temperatura-saida" for="temperatura">35 graus</output></label>
+          <input id="temperatura" type="range" min="0" max="50" step="1" value="35">
+          <label for="vento">Vento: <output id="vento-saida" for="vento">18 km/h</output></label>
+          <input id="vento" type="range" min="0" max="80" step="1" value="18">
+          <p class="nota">A separação mora no cruzamento: fumaça sozinha pode ser fogueira longe; fumaça subindo com umidade de 12% a 20%, calor e vento é o começo do incêndio.</p>
+        </div>
+      </div>
+      <p class="erro" id="erro-form" role="alert" hidden></p>
+      <div class="acoes">
+        <button type="submit" id="adicionar">Adicionar nó à vigilância</button>
+        <button type="button" id="limpar-nos" class="secundario">Limpar nós</button>
+      </div>
+    </form>
+    <div class="resultado" aria-live="polite">
+      <p class="rotulo-estado">Estado do nó em edição</p>
+      <p class="estado" id="estado">-</p>
+      <p id="acao">-</p>
+      <p class="margem" id="margem">-</p>
+      <div class="regua" role="img" aria-label="Índice de fumaça contra os limiares do local" id="regua">
+        <div class="regua-preenchida" id="regua-preenchida"></div>
+        <span class="regua-marca" id="regua-marca-alto">alto</span>
+      </div>
+    </div>
+    <h3>Nós sob vigilância</h3>
+    <p id="resumo" class="resumo">Nenhum nó ainda.</p>
+    <ul id="lista-nos" class="lista"></ul>
+    <p id="vazio-nos" class="vazio">A vigilância está vazia. Adicione o nó da cerca, da escola e do condomínio para começar.</p>
+  </section>
+
+  <section class="secao" id="resposta" aria-labelledby="titulo-resposta">
+    <h2 id="titulo-resposta">Registrar a resposta à fumaça</h2>
+    <p>A fumaça subiu? Registre o que foi feito e o pico do índice. Conferir a borda de longe é obrigatório: ninguém entra na mata para olhar de perto.</p>
+    <form id="form-resposta" novalidate>
+      <div class="grade">
+        <div>
+          <label for="resp-no">Nó</label><select id="resp-no"></select>
+          <label for="resp-pico">Pico de fumaça, de 0 a 100</label>
+          <input id="resp-pico" type="number" min="0" max="100" step="1" value="42">
+          <label for="resp-umidade">Umidade no pico, em %</label>
+          <input id="resp-umidade" type="number" min="0" max="100" step="1" value="18">
+        </div>
+        <fieldset>
+          <legend>O que foi feito</legend>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="conferiu-borda"> Conferiu a borda de mata de longe</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="avisou-pessoas" checked> Avisou as pessoas do local</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="fechou-janelas"> Fechou janelas</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="desligou-faisca"> Desligou o que pode gerar faísca</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="ligou-193"> Ligou 193, Corpo de Bombeiros</label>
+        </fieldset>
+      </div>
+      <p class="erro" id="erro-resp" role="alert" hidden></p>
+      <p class="sucesso" id="sucesso-resp" role="status" hidden></p>
+      <button type="submit">Registrar resposta</button>
+    </form>
+    <h3>Histórico de fumaça e respostas</h3>
+    <ul id="lista-respostas" class="lista"></ul>
+    <p id="vazio-resp" class="vazio">Nenhuma fumaça registrada ainda neste navegador.</p>
+    <div class="acoes">
+      <button type="button" id="exportar-csv" class="secundario">Exportar CSV</button>
+      <button type="button" id="exportar-json" class="secundario">Exportar JSON</button>
+      <button type="button" id="exportar-txt" class="secundario">Exportar relatório em texto</button>
+      <button type="button" id="limpar-historico" class="secundario">Apagar histórico</button>
+    </div>
+  </section>
+
+  <section class="secao" id="calibracao" aria-labelledby="titulo-calibracao">
+    <h2 id="titulo-calibracao">Calibração do nó</h2>
+    <p>O sensor de fumaça entrega um valor bruto no ADC. O índice de 0 a 100 nasce do ar limpo da manhã e do fundo de escala confirmado na bancada, longe de qualquer fogo de verdade.</p>
+    <div class="grade">
+      <div>
+        <label for="pico-adc">Leitura de fumaça no ADC: <output id="pico-saida" for="pico-adc">1900</output></label>
+        <input id="pico-adc" type="range" min="0" max="4095" step="10" value="1900">
+        <label for="base-adc">Ar limpo, linha de base</label>
+        <input id="base-adc" type="number" min="0" max="2000" step="10" value="300">
+        <label for="fundo-adc">Fundo de escala calibrado</label>
+        <input id="fundo-adc" type="number" min="400" max="4095" step="10" value="3600">
+        <p class="resultado-calibracao" id="resultado-calibracao" aria-live="polite">-</p>
+      </div>
+      <div>
+        <label for="leitura-adc">Sensor de umidade no ADC: <output id="leitura-saida" for="leitura-adc">3400</output></label>
+        <input id="leitura-adc" type="range" min="0" max="4095" step="10" value="3400">
+        <p class="resultado-calibracao" id="resultado-supervisao" aria-live="polite">-</p>
+        <p class="nota">Fora das bandas é curto ou cabo rompido: sem leitura, nunca ar limpo. As bandas se confirmam na bancada de quem montar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-contexto">
+    <h2 id="titulo-contexto">Por que agora: o ar seco de dezembro</h2>
+    <div id="contexto-inmet"></div>
+    <div id="contexto-alerta"></div>
+  </section>
+
+  <section class="secao" id="hardware" aria-labelledby="titulo-hardware">
+    <h2 id="titulo-hardware">O aparelho de verdade</h2>
+    <div class="grade">
+      <div>
+        <h3>Materiais</h3>
+        <ul>
+          <li>Placa ESP32 com fonte USB de 5 V e bateria ou painel pequeno</li>
+          <li>Sensor de fumaça e gás com saída analógica, em caixa ventilada</li>
+          <li>Sensor de umidade e temperatura</li>
+          <li>Anemômetro simples ou entrada de vento estimada, quando houver</li>
+          <li>Três LEDs, buzzer e botão de reconhecimento</li>
+          <li>Caixa estanque ventilada, longe de sol direto no sensor</li>
+        </ul>
+        <p class="nota">Sem preço aqui de propósito: preço muda por loja e cidade. Confira antes de comprar.</p>
+      </div>
+      <div>
+        <h3>Ligação</h3>
+        <table>
+          <thead><tr><th>Peça</th><th>Pino do ESP32</th></tr></thead>
+          <tbody>
+            <tr><td>Sensor de fumaça, saída analógica</td><td>GPIO 34</td></tr>
+            <tr><td>Sensor de umidade e temperatura</td><td>GPIO 35</td></tr>
+            <tr><td>Botão de reconhecimento</td><td>GPIO 26</td></tr>
+            <tr><td>LED verde, amarelo e vermelho</td><td>GPIO 25, 33 e 32</td></tr>
+            <tr><td>Buzzer</td><td>GPIO 14</td></tr>
+          </tbody>
+        </table>
+        <p>Telemetria compacta com campos declarados, página local sem nuvem obrigatória e operação offline: o nó apita no local mesmo sem internet. Com Wi-Fi configurado e token, o aviso chega ao celular na rede de casa. Sem configuração, nenhuma senha padrão.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Fumaça antes do Fogo é projeto aberto (MIT) de Manoel Victor Duarte. Não substitui o alerta oficial do INMET, a Defesa Civil nem o Corpo de Bombeiros pelo 193, e limiar de fumaça não é garantia de detecção: calibre no seu ponto.</p>
+  <p><a href="https://github.com/ManoelVictorD/fumaca-antes-do-fogo">Código, firmware e documentação no GitHub</a></p>
+</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
