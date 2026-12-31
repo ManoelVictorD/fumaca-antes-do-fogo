@@ -19,18 +19,13 @@ function log(mensagem) {
 }
 
 function montarSite(destino) {
-  // Mesma montagem do passo "Montar site" do pages.yml.
-  mkdirSync(join(destino, "public/.well-known"), { recursive: true });
-  mkdirSync(join(destino, "public/icons"), { recursive: true });
-  mkdirSync(join(destino, "public/screenshots"), { recursive: true });
+  // Mesma montagem do passo "Montar site" do pages.yml: web/. na raiz,
+  // sitemap.xml e security.txt em .well-known.
   mkdirSync(join(destino, ".well-known"), { recursive: true });
-  for (const arquivo of ["index.html", "sw.js", "sitemap.xml"]) cpSync(arquivo, join(destino, arquivo));
-  cpSync("src", join(destino, "src"), { recursive: true });
-  cpSync("public/manifest.webmanifest", join(destino, "public/manifest.webmanifest"));
-  cpSync("public/robots.txt", join(destino, "public/robots.txt"));
-  cpSync("public/.well-known/security.txt", join(destino, "public/.well-known/security.txt"));
-  cpSync("public/.well-known/security.txt", join(destino, "security.txt"));
+  cpSync("web", destino, { recursive: true });
+  cpSync("sitemap.xml", join(destino, "sitemap.xml"));
   cpSync("public/.well-known/security.txt", join(destino, ".well-known/security.txt"));
+  cpSync("public/.well-known/security.txt", join(destino, "security.txt"));
   writeFileSync(join(destino, ".nojekyll"), "");
 }
 

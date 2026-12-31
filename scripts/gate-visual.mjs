@@ -107,6 +107,7 @@ async function rodarAxe(pagina, rotulo) {
 }
 
 function compararVisual(nome, bufferAtual) {
+  mkdirSync(join(raiz, "tests", "visual"), { recursive: true });
   const caminhoBaseline = join(raiz, "tests", "visual", `baseline-${nome}.png`);
   const caminhoAtual = join(raiz, "tests", "visual", `atual-${nome}.png`);
   const caminhoDiff = join(raiz, "tests", "visual", `diff-${nome}.png`);
