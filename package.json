@@ -7,11 +7,11 @@
   "author": "Manoel Victor Duarte",
   "scripts": {
     "design-lint": "node scripts/design-lint.mjs",
-    "test": "node --test tests/core.test.mjs tests/fuzz.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/fuzz.test.mjs tests/visual-qa.test.mjs tests/falha-rede.test.mjs",
     "check": "node scripts/check.mjs",
     "fuzz": "node --test tests/fuzz.test.mjs",
     "mutation": "node scripts/mutation-check.mjs",
-    "coverage": "node --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70 --test-coverage-functions=80 --test tests/core.test.mjs tests/fuzz.test.mjs",
+    "coverage": "node --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70 --test-coverage-functions=80 --test tests/core.test.mjs tests/fuzz.test.mjs tests/visual-qa.test.mjs tests/falha-rede.test.mjs",
     "gate-visual": "node scripts/gate-visual.mjs",
     "lint": "node scripts/lint.mjs",
     "typecheck": "node scripts/typecheck.mjs",

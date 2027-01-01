@@ -18,3 +18,33 @@ Simulador web em JavaScript puro com núcleo testável, firmware ESP32 em C++ co
 ## Verificação
 
 Testes automatizados, cobertura com piso medido, mutação dirigida quando o modelo a traz, fuzz de entradas, lint, typecheck, gate visual com console silencioso e acessibilidade, orçamento de performance e CI completo no GitHub. Detalhe executável em docs/MATRIZ-TESTES.md e vereditos em docs/ESPECIALISTAS.md.
+
+## Rollback do site e do firmware
+
+Rollback do simulador é republicar o commit anterior conhecido bom pela
+API do GitHub, sem reescrever histórico, e conferir a página como usuário
+depois da republicação. Rollback de firmware é outra história: a imagem
+OTA é A/B assinada com anti-rollback, então voltar para versão anterior
+só acontece por imagem assinada nova com o conteúdo antigo e número de
+versão maior, nunca desligando a verificação de assinatura no aparelho
+instalado na cerca. Depois de qualquer rollback, confira os sete estados
+no simulador, o frescor do contexto INMET e o CI verde no novo HEAD antes
+de considerar o nó de volta à vigilância normal.
+
+## Escalação e quem chamar
+
+- Fumaça confirmada ou risco alto com fogo visível: Corpo de Bombeiros
+  pelo 193 primeiro, Defesa Civil do município em seguida; este produto
+  avisa, quem apaga fogo é o serviço público.
+- Nó sem leitura ou leitura velha por mais de um ciclo: o responsável pelo
+  sítio, escola ou condomínio confere alimentação, cabo e sensor no ponto,
+  sem entrar na mata para inspecionar de perto.
+- Defeito do produto, limiar errado ou página fora do ar: mantenedor
+  Manoel Victor Duarte pelo repositório público, com print, horário, tipo
+  de local e os valores de fumaça, umidade, temperatura e vento da tela.
+- Relato de vulnerabilidade da página local ou do OTA: canal privado do
+  GitHub, nunca issue pública com token, endereço interno ou foto do local.
+- Escalação de contexto vencido: se o alerta INMET mudar ou a validade de
+  31/01/2027 vencer, o mantenedor reconfere a fonte e publica contexto
+  novo antes de qualquer melhoria, porque limiar com contexto velho engana
+  justamente na semana de ar seco.
